@@ -20,10 +20,13 @@ from pathlib import Path
 from typing import Any
 
 import _lib
+from clip_copy import game_copy
 
 CHAT_BAND = 0.22
 HOOK_MAX_CHARS = 40
 HOOK_CONTEXT_S = 8
+QUOTE_PAIRS = {'„': '“', '“': '”', '"': '"', '«': '»', '»': '«'}
+QUOTE_MARKS = frozenset(QUOTE_PAIRS) | frozenset(QUOTE_PAIRS.values())
 FILLER = frozenset("aber ach alles also auch bitte bro chat damit danke dass deine doch egal eine einen "
                    "einfach genau gleich gott hallo heute hier irgendwie jetzt keiner leute nicht noch okay "
                    "schau schon sehr sind sowas warte weil weiter wenn wieder wirklich wurde wieso zusammen".split())
@@ -118,9 +121,16 @@ def pick_quote(transcript: list[dict], main: dict, moment: float) -> str | None:
             continue
         if not isinstance(text, str) or re.search(r"[\x00-\x1f]|https?://|www\.", text, re.I):
             continue
-        for sentence in re.split(r"(?<=[.!?…])\s+", text.strip()):
-            quote = " ".join(sentence.split()).strip('„“”"').rstrip(".")
-            if not all(ch.isalnum() or ch in " .,!?…:;’'„“”\"-–" for ch in quote):
+        text = text.strip()
+        if text and (closing := QUOTE_PAIRS.get(text[0])):
+            # Remove a complete ASR quote wrapper before splitting sentences.
+            # A final dot outside that wrapper belongs to the transcription, not the quote.
+            wrapped = text[:-1] if text.endswith(closing + '.') else text
+            if wrapped.endswith(closing) and len(wrapped) > 1 and not QUOTE_MARKS.intersection(wrapped[1:-1]):
+                text = wrapped[1:-1]
+        for sentence in re.split(r"(?<=[.!?…])\s+", text):
+            quote = sentence.strip()
+            if not all(ch.isalnum() or ch in " .,!?…:;’'-–" for ch in quote):
                 continue
             words = re.findall(r"[^\W\d_]+", quote.casefold())
             distinct = set(words)
@@ -128,16 +138,6 @@ def pick_quote(transcript: list[dict], main: dict, moment: float) -> str | None:
             if 3 <= len(words) <= 8 and len(distinct) >= 3 and len(quote) <= HOOK_MAX_CHARS and context:
                 choices.append((-len(context), a, quote))
     return min(choices)[2] if choices else None
-
-
-def captions(login: str, hook: str) -> dict[str, str]:
-    credit = f"Clip: @{login} auf Twitch"
-    lead = hook if hook.endswith(("!", "?", "…")) else f"{hook}."
-    return {
-        "youtube": f"{lead} {credit} #Shorts #gta6",
-        "tiktok": f"{lead} {credit} #gta6 #{login} #gaming",
-        "instagram": f"{lead} {credit} #gta6 #{login} #reels",
-    }
 
 
 def build_plan(meta: dict[str, Any], source: dict[str, Any], candidates: list[dict],
@@ -156,8 +156,7 @@ def build_plan(meta: dict[str, Any], source: dict[str, Any], candidates: list[di
         cand_id = None
     cut = segments(duration, moment, float(settings.get("max_clip_s") or 60))
     quote = pick_quote(transcript, cut[-1], moment) if cand_id is not None else None
-    hook = quote or f"{login} spielt GTA 6"
-    title = f"{login} in GTA 6: „{quote}“" if quote else hook
+    copy = game_copy(login, quote, str(settings.get("language") or "de"))
     width, height = frame_size(meta)
     current = (settings.get("layout") or {}).get("game")
     return {
@@ -167,11 +166,7 @@ def build_plan(meta: dict[str, Any], source: dict[str, Any], candidates: list[di
             "id": "clip01",
             "candidate": cand_id,
             "segments": cut,
-            "hook": hook,
-            "title": f"{title} #Shorts",
-            "captions": captions(login, hook),
-            "commentary": "Gleich kippt die Runde.",
-            "vo": "Gleich kippt die Runde.",
+            **copy,
             "layout": "stack",
             "game": safe_game(width, height, current if isinstance(current, list) else None),
         }],

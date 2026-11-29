@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import _lib
+from clip_copy import style_notes
 
 COLD_OPEN_MAX_S = 3.0
 HARD_MIN_S = 8.0
@@ -209,6 +210,7 @@ def main() -> None:
                 warnings.append(f"{cid}: #Shorts fehlt in YouTube-Titel/-Caption")
         if not str(clip.get("commentary") or "").strip():
             warnings.append(f"{cid}: kein Kommentar-Skript (Eigenleistung fürs Voice-over)")
+        warnings.extend(f"{cid}.{field}: Textstil: {note}" for field, note in style_notes(clip))
         layout = clip.get("layout")
         if layout not in (None, "auto", "stack", "blur", "center"):
             errors.append(f"{cid}: layout {layout!r} unbekannt (auto, stack, blur, center)")

@@ -210,7 +210,12 @@ Werbung herausschneiden.
 Offensichtliche Whisper-Fehler (Namen, Emotes) vor dem Rendern im Transkript
 korrigieren. Das Original daneben als `.orig.json` sichern. Hooks bei eigenen
 Aufnahmen in der Ich- oder Du-Form, bei fremden Streams in der dritten Person.
-Hook und Captions bleiben ohne den Namen.
+Bei manuellen Clips stehen im Hook und in der Caption-Prosa Szene und Handlung
+im Vordergrund. Die Credit-Zeile behält den Namen.
+
+Für Posting-Titel, Hook im Video, Plattformbeschreibungen und Lars vor dem
+Schreiben [Titel und Clip-Texte](references/clip-copy.md) lesen. Den Stilpass
+vor `clips.json` und vor dem Rendern machen, nicht erst beim Upload.
 
 Vor dem ersten Titel eines Streamers einmal im Web nach dem Namen suchen, den
 die Community benutzt (eine Suche, z. B. „montanablack Spitzname“). Derselbe
@@ -227,18 +232,19 @@ Titel schon steht. Pointe nicht verraten, `#Shorts` bleibt, höchstens 100 Zeich
 {"vod_id": "<vod-id>", "clips": [{
   "id": "clip01", "candidate": "c231",
   "segments": [{"start": 230.0, "end": 232.5, "role": "cold_open"}, {"start": 221.5, "end": 242.0}],
-  "hook": "Damit hat keiner gerechnet", "title": "Monte kann es nicht fassen #Shorts",
+  "hook": "Passt der Lieferwagen durchs Tor?", "title": "Monte fährt mit dem Lieferwagen zum Hintertor #Shorts",
   "captions": {
-    "youtube": "Text. Clip: @kanal auf Twitch #Shorts #twitch",
-    "tiktok": "Text. Clip: @kanal auf Twitch #fyp",
-    "instagram": "Text. Clip: @kanal auf Twitch #reels"
+    "youtube": "Für die Abkürzung muss der Lieferwagen durchs Hintertor.\nClip: @kanal auf Twitch\n#Shorts #gta6 #twitch",
+    "tiktok": "Das Tor sieht vom Fahrersitz breiter aus.\nClip: @kanal auf Twitch\n#gta6 #twitch #gaming",
+    "instagram": "Der Lieferwagen soll durch die schmale Einfahrt.\nClip: @kanal auf Twitch\n#gta6 #twitch #reels"
   },
-  "commentary": "Kurz vorher war alles ruhig. Dann kippt es.",
+  "commentary": "Monte will durch den Hinterhof abkürzen.",
+  "vo": "Monte will durch den Hinterhof abkürzen.",
   "layout": "auto"
 }]}
 ```
 
-Vor den Captions `references/platform-rules.md` lesen. Credit-Zeile aus der Config
+Vor den Captions die [Posting-Regeln](../../../live-ops/skills/clip-selection-and-posting/references/posting.md) lesen. Credit-Zeile aus der Config
 steht vor den Hashtags. `layout` optional: auto, stack, blur, center. `facecam` optional
 pro Clip als `[x, y, w, h]`, normalerweise von `detect_facecam.py --write-clip` gesetzt.
 
