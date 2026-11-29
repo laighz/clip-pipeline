@@ -20,6 +20,7 @@
 
 `<root>` ist das clip-pipeline-Repo, der Ordner mit `clip-forge` und `live-ops`.
 
+- Neue Plattformtexte, auch die separaten X- und Spotlight-Blöcke, nach den [Clip-Textregeln](../../../../clip-forge/skills/clipping-streams/references/clip-copy.md) schreiben. Stiländerungen vor der Freigabe, nicht nachträglich im Uploader. Credit, Hashtags und Vorlage für den Plattformblock bleiben erhalten.
 - Schwellen (User, 19.11.2026): Score ≥ 80 sofort posten (alle Plattformen, Takt und Limits gelten). Bei 70–79 nicht posten, aber sichern: Clip fertig rendern inklusive VO, in `live/saved.jsonl` eintragen (rec, clip, Score, Kurzbeschreibung) und im Output liegen lassen, damit der User später freigeben kann. Der Janitor schützt die Rohdaten ab Score 50 sowieso 24 h.
 - YouTube: Zeigt der Upload-Dialog nach „Publish“ den Button „Publish anyway“ / „Trotzdem veröffentlichen“ (Prüfungen laufen noch), diesen klicken. So vom User gewünscht, `ytu.py` macht das automatisch. Danach im Studio (Tab Shorts) prüfen, dass der Short auf „Öffentlich“ steht.
 - Wartejobs nie mit `while pgrep -f "post_all.sh"` bauen: Das Muster trifft auch die Kommandozeile anderer Wartejobs, dann warten die sich gegenseitig ewig (Deadlock). Stattdessen auf eine PID oder Lockdatei warten. Laufende Skripte nicht bearbeiten (siehe „Betriebs-Fallen“).
