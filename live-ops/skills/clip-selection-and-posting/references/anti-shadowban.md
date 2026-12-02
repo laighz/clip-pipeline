@@ -25,6 +25,7 @@ Instagram Originalitaets-Pruefung. Viele Reposts in kurzer Zeit auf einem jungen
 - Interaktion (Kommentare beantworten, folgen, Liken) macht der User selbst.
 
 ## Frueherkennung
+- Beleg vom 2.12.2026: Bursts drosseln YouTube. Nach rund 10 Shorts am 18.11. bekamen die Shorts vom 18. bis 21.11. fast keine Feed-Ausspielung („How viewers found this Short: Not enough data“, 0–10 Views). Ab 1–2 pro Tag kam jeder Short wieder in den Shorts-Feed. Deshalb höchstens 3 Shorts pro 24 h (`YT_MAX_PER_DAY` in `post_all.sh`). Snapchat fiel nach dem 18./19.11. ebenfalls auf 70–100 Views pro Spotlight und erholte sich ab dem 26.11.
 - Taeglich Views der neuen Posts gegen den Schnitt pruefen. Faellt ein Post >80 % ab oder fehlt in der Hashtag-Suche: 48 h Pause auf dieser Plattform.
 - Status-Seiten (YouTube Studio Hinweise, TikTok/Instagram Konto-Status, "eingeschraenkte Reichweite") beim Posten mitlesen und sofort melden.
 

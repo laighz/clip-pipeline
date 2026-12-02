@@ -24,6 +24,11 @@ Score = 30 objective + 70 subjective
   If --hook/--visual/--novelty are missing they default to the mean of standalone/payoff/relevance.
   Rants and long talk get NO deduction: they are rated on the same criteria like everything else.
 
+  Audience fit (performance review 02.12.2026, YouTube audience ~90 % Germany): spoken English clips held
+  viewers far worse (stayed-to-watch 15-45 % vs. 60-76 % for German talk/story clips). With --lang en and
+  --visual below 8 the subjective part is multiplied by EN_FACTOR. Purely visual English clips (dog gag,
+  physics gag) keep full points.
+
 Gate:
   reject  if --reject given (giveaway, settings/sound, greeting, ads, insults/ban risk)
   post    if score >= threshold (default 80) AND >= GAP since last post. Batch: evaluate all, post only the best.
@@ -38,6 +43,8 @@ REF_CHAT = 40       # unique chatters around the moment
 REF_Z = 6.0         # live spike z
 REF_VIEWS = 5000.0  # Twitch views of the source clip
 W = dict(standalone=1.0, payoff=1.0, relevance=1.0, hook=1.5, visual=1.5, novelty=1.0)
+EN_FACTOR = 0.85    # spoken English without a self-explaining picture (see docstring)
+EN_VISUAL_OK = 8.0  # from this --visual value on, language does not matter
 
 D = os.path.expanduser('~/.hermes/cache/scratch/live')
 
@@ -52,6 +59,8 @@ ap.add_argument('--visual', type=float, default=None)
 ap.add_argument('--novelty', type=float, default=None)
 ap.add_argument('--reject', default='')
 ap.add_argument('--threshold', type=float, default=None)
+ap.add_argument('--lang', choices=('de', 'en'), default='de',
+                help='gesprochene Sprache des Clips; en ohne starkes Bild wird abgewertet')
 ap.add_argument('--views', type=float, default=0,
                 help='Twitch-Views des Quellclips; ersetzt den Spike-Anteil, wenn es keinen Live-Spike gibt')
 ap.add_argument('--work', default='', help='Arbeitsordner statt ~/clips/work/<rec>')
@@ -83,6 +92,10 @@ vals = dict(standalone=a.standalone, payoff=a.payoff, relevance=a.relevance,
             visual=base if a.visual is None else a.visual,
             novelty=base if a.novelty is None else a.novelty)
 subj = sum(W[k] * vals[k] for k in W)
+audience_note = None
+if a.lang == 'en' and vals['visual'] < EN_VISUAL_OK:
+    subj *= EN_FACTOR
+    audience_note = f'englisch gesprochen ohne starkes Bild (x{EN_FACTOR})'
 score = round(obj + subj, 1)
 
 streamer = a.rec.rsplit('-', 2)[0]
@@ -92,6 +105,8 @@ hist = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
 posted = [h for h in hist if h.get('decision') == 'post']
 
 reasons = []
+if audience_note:
+    reasons.append(audience_note)
 if a.reject:
     decision = 'reject'; reasons.append(a.reject)
 elif score < a.threshold:
@@ -105,7 +120,7 @@ else:
 
 rec = dict(v=2, gap_s=GAP, ts=now, rec=a.rec, clip=a.clip, cand=a.cand, streamer=streamer, score=score,
            objective=round(obj, 1), subjective=round(subj, 1), standalone=a.standalone, payoff=a.payoff,
-           relevance=a.relevance, hook=vals['hook'], visual=vals['visual'], novelty=vals['novelty'],
+           relevance=a.relevance, hook=vals['hook'], visual=vals['visual'], novelty=vals['novelty'], lang=a.lang,
            decision=decision, reasons=reasons)
 os.makedirs(os.path.dirname(LOG) or '.', exist_ok=True)
 open(LOG, 'a').write(json.dumps(rec) + '\n')

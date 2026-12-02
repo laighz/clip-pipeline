@@ -9,7 +9,7 @@ import time
 from urllib.parse import urlsplit
 
 import h
-from publish_status import append, history_for, media_revision, normalize, save_attempt, tiktok_row, valid_key, voiceover_ready
+from publish_status import append, history_for, media_revision, normalize, save_attempt, tiktok_row, valid_key, media_ready
 from playwright.sync_api import Error as BrowserError
 
 YT_STUDIO = 'https://studio.youtube.com/channel/UCwCaCEXf-nQ0SbLcGi2Bv5Q/videos/short'
@@ -175,7 +175,7 @@ def main():
     attempts = [r for r in history_for(live, args.vod, args.clip, revision)
                 if r['platform'] == plat and r.get('state') == 'attempted']
     verify_only = args.verify_only or bool(attempts)
-    if not verify_only and not voiceover_ready(media, revision):
+    if not verify_only and not media_ready(media, revision, plat):
         print('Voice-over and subtitles not verified for this MP4; no upload attempted')
         return 2
     p, b, ctx = h.connect()
@@ -191,7 +191,7 @@ def main():
         nonlocal submitted
         if submitted:
             raise RuntimeError('Refusing to submit twice')
-        if media_revision(media) != revision or not voiceover_ready(media, revision):
+        if media_revision(media) != revision or not media_ready(media, revision, plat):
             raise RuntimeError('Media or voice-over confirmation changed before submission')
         save_attempt(live, args.vod, args.clip, revision, plat, known)
         submitted = True

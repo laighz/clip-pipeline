@@ -54,7 +54,7 @@ class Ledger(unittest.TestCase):
             uv = bin_dir / 'uv'
             uv.write_text('#!/bin/sh\ntouch "$HOME/uploader-was-called"\nexit 2\n')
             uv.chmod(0o700)
-            env = {**os.environ, 'HOME': folder, 'SKIP': 'YT|TT|IG|SC',
+            env = {**os.environ, 'HOME': folder, 'SKIP': 'YT|TT|IG|SC', 'ONLY_X': '1',
                    'POST_BROWSER_LOCK': str(home / 'lock'),
                    'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}
             command = ['bash', str(ROOT / 'post_all.sh'), 'example', 'clip01']
@@ -133,7 +133,7 @@ class Ledger(unittest.TestCase):
                           'PYTHONPATH="$POST_TEST_ROOT" python3 -c \'import publish_status as s; from pathlib import Path; h=Path.home(); s.save_attempt(h/".hermes/cache/scratch/live", "example", "clip01", s.media_revision(h/"clips/out/example/clip01.mp4"), "X", [])\' || exit 1\n'
                           'echo "submission unconfirmed"; exit 2\n')
             uv.chmod(0o700)
-            env = {**os.environ, 'HOME': home, 'SKIP': 'TT|YT|SC|IG',
+            env = {**os.environ, 'HOME': home, 'SKIP': 'TT|YT|SC|IG', 'ONLY_X': '1',
                    'POST_BROWSER_LOCK': str(tmp / 'browser.lock'), 'POST_TEST_ROOT': str(ROOT),
                    'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}
             cmd = ['bash', str(ROOT / 'post_all.sh'), 'example', 'clip01']

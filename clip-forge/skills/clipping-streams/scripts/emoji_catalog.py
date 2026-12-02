@@ -25,6 +25,13 @@ REVIEW_ALIASES = {
     "🎮": ("videospiel",),
     "🏍️": ("motorbike", "bike"),
     "🚲": ("bike",),
+    "💀": ("tot",),
+    "❤️": ("lieb",),
+    "🔫": ("knarre",),
+    "⛓️‍💥": ("verknackt",),
+    "❌": ("nicht",),
+    "🤱": ("mama",),
+    "🧒": ("kinder",),
 }
 # Only concrete labels are considered automatically. Generic tags, faces, flags,
 # identity/medical symbols and technical components are available for lookup.

@@ -11,7 +11,7 @@ import emoji_catalog
 
 FIELD = "emoji_popouts"
 REVIEW_DIR = "emoji-reviews"
-MAX_MARKERS = 3
+MAX_MARKERS = 6  # Editorial default stays 0–3; up to 6 only on an explicit request.
 MIN_GAP = 1.5
 
 

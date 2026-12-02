@@ -68,6 +68,42 @@ def voiceover_ready(media, revision):
         return False
 
 
+# TikTok A/B test (02.12.2026): arm B is a separate render without Lars, posted only on TikTok.
+AB_PLATFORMS = {'tt-original': {'TT'}}
+
+
+def plan_variant(media):
+    """The clip plan's declared A/B variant, or None (no plan). Raises ValueError on bad input."""
+    plan = media.parents[2] / 'work' / media.parent.name / 'clips.json'
+    try:
+        clips = json.loads(plan.read_text()).get('clips', [])
+    except FileNotFoundError:
+        return None
+    clip = next((c for c in clips if isinstance(c, dict) and c.get('id') == media.stem), None)
+    variant = clip.get('ab_variant') if clip else None
+    if variant is not None and (variant not in AB_PLATFORMS or clip.get('vo')):
+        raise ValueError('invalid ab_variant')
+    return variant
+
+
+def media_ready(media, revision, platform):
+    """Lars receipt for this MP4, or an unmixed A/B original declared for this platform."""
+    try:
+        variant = plan_variant(media)
+    except (OSError, ValueError):
+        return False
+    if variant is None:
+        return voiceover_ready(media, revision)
+    if platform not in AB_PLATFORMS[variant] or not DIGEST.fullmatch(revision or ''):
+        return False
+    if any(media.with_suffix(s).exists() for s in ('.vo-ready', '.novo.mp4', '.mp4.part')):
+        return False
+    try:
+        return media_revision(media) == revision
+    except OSError:
+        return False
+
+
 def rows(path):
     try:
         with path.open() as f:
@@ -139,7 +175,8 @@ def save_attempt(live, vod, clip, revision, platform, known):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('action', choices=['status', 'target', 'confirm', 'complete', 'vo-ready', 'has-submission'])
+    p.add_argument('action', choices=['status', 'target', 'confirm', 'complete', 'vo-ready', 'has-submission',
+                                      'variant'])
     p.add_argument('live', type=Path)
     p.add_argument('vod')
     p.add_argument('clip')
@@ -149,6 +186,12 @@ def main():
         p.error('invalid clip or platform count')
     out_root = Path.home() / 'clips/out'
     media = out_root / a.vod / (a.clip + '.mp4')
+    if a.action == 'variant':
+        try:
+            print(plan_variant(media) or '')
+        except (OSError, ValueError):
+            return 2
+        return 0
     try:
         revision = media_revision(media)
     except OSError as exc:
@@ -156,7 +199,7 @@ def main():
         return 2
     path = a.live / 'publish_attempts.jsonl'
     if a.action == 'vo-ready':
-        if voiceover_ready(media, revision):
+        if media_ready(media, revision, a.platforms[0]):
             print(revision)
             return 0
         return 2

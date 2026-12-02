@@ -50,7 +50,13 @@ if [ -z "$GAPSPAN" ]; then
 fi
 
 FIRST=1
-order=$(printf "YT\nTT\nX\nSC\nIG\n" | sort -R | grep -vxE "$SKIP")
+# X is off since 02.12.2026 (2-15 views per post). Publish there only on explicit request: ONLY_X=1.
+platform_set=$'YT\nTT\nSC\nIG'
+[ "${ONLY_X:-}" = 1 ] && platform_set=X
+variant=$(python3 "$POST/publish_status.py" variant "$LIVE" "$V" "$C" TT) || exit 2
+# A/B arm B (no Lars, see live-ops/live/ab_tiktok.py) exists only for TikTok and is never mixed.
+[ -z "$variant" ] || platform_set=TT
+order=$(printf '%s\n' "$platform_set" | sort -R | grep -vxE "$SKIP")
 [ -n "$order" ] || exit 0
 lock || exit 1
 if [ ! -f "$HOME/clips/out/$V/$C.mp4" ]; then
@@ -58,7 +64,7 @@ if [ ! -f "$HOME/clips/out/$V/$C.mp4" ]; then
   exit 2
 fi
 first_platform=${order%%$'\n'*}
-if [ ! -e "$HOME/clips/out/$V/$C.novo.mp4" ] && [ ! -e "$HOME/clips/out/$V/$C.vo-ready" ]; then
+if [ -z "$variant" ] && [ ! -e "$HOME/clips/out/$V/$C.novo.mp4" ] && [ ! -e "$HOME/clips/out/$V/$C.vo-ready" ]; then
   status has-submission "$first_platform"
   prior=$?
   if [ "$prior" = 1 ]; then
@@ -85,8 +91,9 @@ for P in $order; do
     fi
     now=$(date +%s)
     n24=$(awk -v n="$now" '$1 > n - 86400' "$LIVE/yt_posts.log" 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$n24" -ge 10 ]; then
-      echo "YT: skipped (max 10 Shorts / 24 h)"
+    # Review 02.12.2026: ~10 Shorts on 18.11. got almost no feed reach until 21.11.; 1-2/day reach 365-3,100.
+    if [ "$n24" -ge "${YT_MAX_PER_DAY:-3}" ]; then
+      echo "YT: skipped (max ${YT_MAX_PER_DAY:-3} Shorts / 24 h)"
       continue
     fi
   fi
