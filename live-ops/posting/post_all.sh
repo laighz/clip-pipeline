@@ -54,8 +54,8 @@ FIRST=1
 platform_set=$'YT\nTT\nSC\nIG'
 [ "${ONLY_X:-}" = 1 ] && platform_set=X
 variant=$(python3 "$POST/publish_status.py" variant "$LIVE" "$V" "$C" TT) || exit 2
-# A/B arm B (no Lars, see live-ops/live/ab_tiktok.py) exists only for TikTok and is never mixed.
-[ -z "$variant" ] || platform_set=TT
+# A/B arm B (no Lars, see live-ops/live/ab_test.py) is never mixed; the old TikTok-only variant stays TikTok-only.
+[ "$variant" != tt-original ] || platform_set=TT
 order=$(printf '%s\n' "$platform_set" | sort -R | grep -vxE "$SKIP")
 [ -n "$order" ] || exit 0
 lock || exit 1

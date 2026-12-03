@@ -70,9 +70,8 @@
 ## X und TikTok-A/B-Test (seit 2.12.2026)
 
 - **X ist aus:** `post_all.sh` postet standardmäßig auf YT, TT, SC und IG. Grund: 2–15 Views pro Post. Nur auf ausdrücklichen Wunsch `ONLY_X=1 post_all.sh <vod> <clip>`.
-- **TikTok-A/B-Test (User, 2.12.):** Arm A = normaler Render mit Lars-Intro, Arm B = derselbe Moment ohne Lars, Originalton ab 0,25 s vor dem ersten geschützten Originalsatz (`vo_protect_from`). Jeder Clip geht auf TikTok genau einmal raus, entweder A oder B; alle anderen Plattformen bekommen immer A.
-  1. `python3 <root>/live-ops/live/ab_tiktok.py assign <vod> <clip>` → `A` oder `B` (abwechselnd ausgeglichen, Log `live/ab_tiktok.jsonl`).
-  2. Bei `A`: normal `post_all.sh <vod> <clip>`.
-  3. Bei `B`: `ab_tiktok.py prepare <vod> <clip>` rendert `<vod>-ttb` (Plan mit `ab_variant: tt-original`, gleiche Emojis, kein `vo`). Dann `SKIP='TT|IG' post_all.sh <vod> <clip>` (`IG` nur solange blockiert) und `post_all.sh <vod>-ttb <clip>`. `post_all.sh` beschränkt eine Variante auf TikTok und mischt dort nie Lars hinein; `publish_status` lehnt die Variante für jede andere Plattform ab.
-  4. Auswertung nach jeweils mindestens 6 Clips pro Arm, frühestens 72 h nach dem letzten Post: `perf/scrape_details.py` + `parse_details.py`, dann `ab_tiktok.py report <perf.json>` (Views, Ø Wiedergabezeit, Anteil komplett angesehen). Erst dann entscheiden, ob Lars auf TikTok bleibt.
-
+- **A/B-Test ohne Lars auf allen Plattformen (User, 3.12.: „ohne lars läufts vllt besser. mach auf allen platformen a b tests“; vorher nur TikTok seit 2.12.):** Arm A = normaler Render mit Lars, Arm B = derselbe Moment ohne Lars, Originalton ab 0,25 s vor dem ersten geschützten Originalsatz (`vo_protect_from`). Jeder Clip geht pro Plattform genau einmal raus. Die Arme wechseln pro Plattform ab, sodass jede Plattform beide Arme gleich oft bekommt und jeder Clip in beiden Armen steckt.
+  1. `python3 <root>/live-ops/live/ab_test.py assign <vod> <clip>` → z. B. `YT=B TT=A SC=B IG=A` (Log `live/ab_test.jsonl`; der alte TikTok-Test aus `live/ab_tiktok.jsonl` zählt mit).
+  2. Gibt es ein B: `ab_test.py prepare <vod> <clip>` rendert `<vod>-ab` (Plan mit `ab_variant: original`, gleiche Emojis und Texte, kein `vo`).
+  3. Nacheinander posten, nie parallel: `SKIP="$(ab_test.py skip <vod> <clip> A)" post_all.sh <vod> <clip>` und `SKIP="$(ab_test.py skip <vod> <clip> B)" post_all.sh <vod>-ab <clip>`. `post_all.sh` mischt in eine Variante nie Lars hinein; `publish_status` lässt eine Variante ohne Plattform nicht durch.
+  4. Auswertung nach jeweils mindestens 6 Clips pro Arm und Plattform, frühestens 72 h nach dem letzten Post: `perf/scrape_details.py` + `parse_details.py`, dann `ab_test.py report <perf.json>` (YT: Views, Ø Wiedergabe, „Stayed to watch“; TT: Views, Ø Wiedergabe, komplett angesehen). Snapchat-Views aus den Spotlight-Kacheln ablesen. Erst dann entscheiden, ob Lars bleibt.

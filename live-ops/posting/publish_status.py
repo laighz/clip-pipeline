@@ -68,8 +68,9 @@ def voiceover_ready(media, revision):
         return False
 
 
-# TikTok A/B test (02.12.2026): arm B is a separate render without Lars, posted only on TikTok.
-AB_PLATFORMS = {'tt-original': {'TT'}}
+# A/B test without Lars: arm B is a separate render (<vod>-ab) with original sound from the start.
+# 'tt-original' is the first TikTok-only test (02.12.2026); 'original' runs on every platform (03.12.2026).
+AB_PLATFORMS = {'tt-original': {'TT'}, 'original': {'YT', 'TT', 'SC', 'IG', 'X'}}
 
 
 def plan_variant(media):

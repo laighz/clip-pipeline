@@ -47,6 +47,16 @@ class TikTokOriginalVariant(unittest.TestCase):
                 media = setup(folder, **bad)
                 self.assertFalse(status.media_ready(media, status.media_revision(media), 'TT'))
 
+    def test_all_platform_original_is_ready_everywhere_but_never_with_mix_traces(self):
+        with tempfile.TemporaryDirectory() as folder:
+            media = setup(folder, 'vid-ab', ab_variant='original')
+            rev = status.media_revision(media)
+            for platform in ('YT', 'TT', 'SC', 'IG', 'X'):
+                self.assertTrue(status.media_ready(media, rev, platform), platform)
+            self.assertFalse(status.media_ready(media, rev, None))
+            media.with_suffix('.vo-ready').write_text('x')
+            self.assertFalse(status.media_ready(media, rev, 'YT'))
+
     def test_normal_clip_keeps_lars_receipt_gate(self):
         with tempfile.TemporaryDirectory() as folder:
             media = setup(folder, 'vid', vo='Lars intro')
